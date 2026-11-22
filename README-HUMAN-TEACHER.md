@@ -17,9 +17,9 @@ The procedural character remains the default fallback. To try a compatible rigge
 
 1. Obtain a model whose license permits your intended use. Keep its license and attribution with the project.
 2. Put the model in the project's public assets directory or provide a URL you control.
-3. Set `VITE_TEACHER_MODEL_URL` in the frontend environment before starting Vite.
+3. Optionally set `VITE_TEACHER_MODEL_URL` in the frontend environment to override the default model.
 
-Three.js loads the model only when that variable is configured. The procedural teacher stays available if loading fails. Animation clips whose names include `idle`, `speak`/`talk`/`explain`, `listen`, `greet`/`wave`, `point`/`present`, or `think` are selected when present. Missing clips are tolerated. Commonly named mouth/jaw and blink morph targets or jaw bones are animated when present; mouth motion is still approximate and based on browser speech word-boundary events, not phoneme-level alignment. No character asset is included or downloaded by this project.
+Three.js loads `/models/model.glb` by default. `VITE_TEACHER_MODEL_URL` can override that path with a separately hosted/licensed GLB. The procedural teacher stays available if loading fails. Animation clips whose names include `idle`, `speak`/`talk`/`explain`, `listen`, `greet`/`wave`, `point`/`present`, or `think` are selected when present. Missing clips are tolerated. Commonly named mouth/jaw and blink morph targets or jaw bones are animated when present; mouth motion is approximate and based on browser speech word-boundary events, not phoneme-level alignment.
 
 ## Lessons, PDF, voice, and progress
 

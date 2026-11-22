@@ -58,3 +58,13 @@ test('speech provider reports synchronous playback errors', async () => {
   assert.equal(utterance.text, 'lesson');
   assert.equal(playbackError, 'audio unavailable');
 });
+
+test('speech provider forwards utterance end events', () => {
+  const synthesis = fakeSynthesis();
+  const provider = new BrowserSpeechProvider({ synthesis, Utterance: FakeUtterance });
+  let ended = false;
+  provider.speak('lesson', { onEnd: () => { ended = true; } });
+  synthesis.queued[0].onend({});
+  assert.equal(ended, true);
+  assert.equal(provider.current, null);
+});

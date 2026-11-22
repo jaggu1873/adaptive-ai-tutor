@@ -222,7 +222,7 @@ drawBoard();
 
 // Cinematic human-like teacher, built procedurally so the project works without paid assets.
 // A rigged GLB can replace this fallback in the next stage.
-const teacher = new THREE.Group(); teacher.name = 'ProceduralHumanTeacher'; scene.add(teacher); teacher.position.set(-2.35, 0, 0.0);
+const teacher = new THREE.Group(); teacher.name = 'ProceduralHumanTeacher'; scene.add(teacher); teacher.position.set(-3.15, 0, 0.28);
 const skin = mat('#c88f70', 0.02, 0.72);
 const skinLight = mat('#d9a383', 0.01, 0.68);
 const hairMat = mat('#211b1c', 0.08, 0.5);
@@ -324,29 +324,40 @@ let teacherMouthMorphs = [];
 let teacherBlinkMorphs = [];
 let teacherJawBone = null;
 let teacherJawBaseRotation = 0;
-const configuredTeacherModel = import.meta.env.VITE_TEACHER_MODEL_URL;
+let speechMouthOpenTarget = 0;
+let teacherMouthOpen = 0;
+let teacherGestureImpulse = 0;
+let teacherGestureBones = [];
+let teacherGestureHeadBone = null;
+let teacherGestureSpineBone = null;
+let teacherLoadedModel = null;
+let teacherGestureRightHandBone = null;
+let teacherGestureLeftArmBone = null;
+let teacherGestureLeftForeArmBone = null;
+let teacherPointer = null;
+const configuredTeacherModel = import.meta.env.VITE_TEACHER_MODEL_URL || '/models/model.glb';
 function setTeacherAnimation(state) {
   if (!teacherMixer || !teacherActions.size) return;
-  const patterns = {
-    idle: /idle|stand|breath/,
-    speaking: /speak|talk|explain/,
-    listening: /listen|attentive/,
-    greeting: /greet|wave|hello/,
-    pointing: /point|present|teach/,
-    thinking: /think|ponder/,
-  };
-  const action = [...teacherActions.entries()].find(([name]) => patterns[state]?.test(name))?.[1]
-    || teacherActions.get('idle');
+  const findAction = patterns => [...teacherActions.entries()].find(([name]) => patterns.test(name))?.[1];
+  const idleAction = findAction(/idle|stand|breath/i);
+  const talkingAction = findAction(/talk|speak|explain/i);
+  const pointingAction = findAction(/point|present|teach/i);
+  const requestedAction = state === 'pointing' || state === 'explaining'
+    ? pointingAction || talkingAction || idleAction
+    : state === 'speaking'
+      ? talkingAction || idleAction
+      : idleAction;
+  const action = requestedAction;
   if (!action || action === activeTeacherAction) return;
-  action.reset().fadeIn(0.3).play();
+  action.setLoop(THREE.LoopRepeat, Infinity);
+  action.reset().fadeIn(0.25).play();
   activeTeacherAction?.fadeOut(0.3);
   activeTeacherAction = action;
 }
-if (configuredTeacherModel) {
-  const loader = new GLTFLoader();
-  document.getElementById('teacher-status').textContent='Loading licensed teacher model…';
-  document.getElementById('teacher-substatus').textContent='The procedural teacher remains available until the model loads.';
-  loader.load(configuredTeacherModel, gltf => {
+const loader = new GLTFLoader();
+document.getElementById('teacher-status').textContent='Loading teacher model…';
+document.getElementById('teacher-substatus').textContent='The procedural teacher remains available if the GLB model is unavailable.';
+loader.load(configuredTeacherModel, gltf => {
     const model = gltf.scene;
     const bounds = new THREE.Box3().setFromObject(model);
     const size = bounds.getSize(new THREE.Vector3());
@@ -355,29 +366,48 @@ if (configuredTeacherModel) {
       return;
     }
     const center = bounds.getCenter(new THREE.Vector3());
-    const scale = 2.9 / size.y;
+    const scale = 4.35 / size.y;
     model.scale.setScalar(scale);
     model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+    teacherLoadedModel=model;
     teacher.add(model);
     teacher.children.filter(child => child !== model).forEach(child => { child.visible = false; });
     model.traverse(object=>{
+      if(object.isBone){
+        const name=object.name.toLowerCase();
+        if(/head/.test(name)&&!/top/.test(name)&&!teacherGestureHeadBone)teacherGestureHeadBone=object;
+        if(/spine2|spine-?2|chest/.test(name)&&!teacherGestureSpineBone)teacherGestureSpineBone=object;
+        if(/righthand$/.test(name)&&!teacherGestureRightHandBone)teacherGestureRightHandBone=object;
+        if(/leftarm$/.test(name)&&!teacherGestureLeftArmBone)teacherGestureLeftArmBone=object;
+        if(/leftforearm$/.test(name)&&!teacherGestureLeftForeArmBone)teacherGestureLeftForeArmBone=object;
+        if(/rightarm|rightforearm|rightfore/.test(name)){
+          teacherGestureBones.push({object,base:{x:object.rotation.x,y:object.rotation.y,z:object.rotation.z},name});
+        }
+      }
       if(object.isBone&&/jaw/i.test(object.name)){teacherJawBone=object;teacherJawBaseRotation=object.rotation.x;}
       if(!object.isMesh||!object.morphTargetDictionary||!object.morphTargetInfluences)return;
       Object.entries(object.morphTargetDictionary).forEach(([name,index])=>{
-        if(/mouth.?open|viseme.?[aou]|jaw.?open/i.test(name))teacherMouthMorphs.push({mesh:object,index});
+        if(/mouth.?open|mouthclose|viseme.?[aou]|jaw.?open|jawopen/i.test(name))teacherMouthMorphs.push({mesh:object,index});
         if(/blink|eye.?close/i.test(name))teacherBlinkMorphs.push({mesh:object,index});
       });
     });
+    if(!teacherPointer){
+      teacherPointer=new THREE.Mesh(
+        new THREE.CylinderGeometry(0.018,0.018,1,10),
+        new THREE.MeshStandardMaterial({color:'#8ff2ef',metalness:0.35,roughness:0.25,emissive:'#1baeb9',emissiveIntensity:0.35})
+      );
+      teacherPointer.visible=false;
+      scene.add(teacherPointer);
+    }
     teacherMixer = new THREE.AnimationMixer(model);
     teacherActions = new Map(gltf.animations.map(clip => [clip.name.toLowerCase(), teacherMixer.clipAction(clip)]));
     setTeacherAnimation('greeting');
     setTimeout(()=>{if(!teacherSpeaking&&!teacherListening)setTeacherAnimation('idle');},1600);
-    if(!teacherSpeaking&&!teacherListening)setStatus('Human teacher model loaded.','Select Teach this lesson to begin.');
-  }, undefined, error => {
-    console.error('Could not load configured teacher GLB; using procedural fallback.', error);
-    if(!teacherSpeaking&&!teacherListening)setStatus('Teacher model could not be loaded.','Using the built-in teacher. Check VITE_TEACHER_MODEL_URL and the asset file.');
-  });
-}
+  if(!teacherSpeaking&&!teacherListening)setStatus('Human teacher model loaded.','Select Teach this lesson to begin.');
+}, undefined, error => {
+  console.error('Could not load teacher GLB; using procedural fallback.', error);
+  if(!teacherSpeaking&&!teacherListening)setStatus('Teacher model could not be loaded.','Using the built-in teacher. Check /models/model.glb or VITE_TEACHER_MODEL_URL.');
+});
 // Classroom floating decorative lights
 for (let i=0;i<18;i++) {
   const x=-6.5+(i%9)*1.55, y=1.1+Math.floor(i/9)*2.5, z=-4.9;
@@ -416,6 +446,32 @@ let speechWordStartedAt=0; let speechWordDuration=280; let speechWordSyllables=1
 let lessonPlayback=null; let teachingController=null; let pdfDocument=null; let pdfPageTexts=[]; let pdfFileName='';
 let activePdfTeaching=null;let pdfLoadId=0;let pdfRenderId=0;
 const $=id=>document.getElementById(id);
+async function clearPdfState(statusText){
+  const oldDocument=pdfDocument;
+  pdfDocument=null;
+  pdfPageTexts=[];
+  pdfFileName='';
+  activePdfTeaching=null;
+  pdfRenderId+=1;
+  const modeSelect=$('visual-mode');
+  modeSelect.value='lesson';
+  modeSelect.querySelector('option[value="pdf"]').disabled=true;
+  $('pdf-page').value='1';
+  $('pdf-page').disabled=true;
+  $('show-pdf-page').disabled=true;
+  const preview=$('pdf-page-preview');
+  preview.hidden=true;
+  preview.width=0;
+  preview.height=0;
+  $('pdf-status').textContent=statusText;
+  if(oldDocument){
+    try{
+      await oldDocument.destroy();
+    }catch(error){
+      console.warn('Could not destroy the previous PDF document proxy.',error);
+    }
+  }
+}
 function setStatus(title,sub){
   $('teacher-status').textContent=title;$('teacher-substatus').textContent=sub;
   const badge=$('classroom-badge');
@@ -450,7 +506,26 @@ function showLesson(index, speak=false){
   else{stopCurrentSpeech();drawBoard(lesson.board);setStatus('Your teacher is ready.','Start the explanation to learn this concept step by step.');}
 }
 function setVoiceButtonLabel(label){$('stop-speaking').querySelector('strong').textContent=label;}
-function resetSpeechAnimation(){teacherSpeaking=false;speechHasBoundaries=false;mouth.scale.y=0.08;setVoiceButtonLabel("Pause the teacher's voice");$('stop-speaking').disabled=true;setTeacherAnimation('idle');}
+function resetSpeechAnimation(){teacherSpeaking=false;speechHasBoundaries=false;speechMouthOpenTarget=0;mouth.scale.y=0.08;setVoiceButtonLabel("Pause the teacher's voice");$('stop-speaking').disabled=true;setTeacherAnimation('idle');}
+function showSpeakingWord(word){
+  if(!word)return;
+  const visualMode=$('visual-mode')?.value;
+  if(visualMode!=='lesson')return;
+  const W=boardCanvas.width,H=boardCanvas.height;
+  ctx.fillStyle='rgba(247,251,255,.96)';
+  ctx.fillRect(W/2-220,H-78,440,58);
+  ctx.strokeStyle='#1671b9';
+  ctx.lineWidth=4;
+  ctx.beginPath();
+  ctx.roundRect(W/2-220,H-78,440,58,16);
+  ctx.stroke();
+  ctx.fillStyle='#1671b9';
+  ctx.font='bold 28px Arial';
+  ctx.textAlign='center';
+  ctx.fillText(word.toUpperCase(),W/2,H-39);
+  ctx.textAlign='left';
+  boardTexture.needsUpdate=true;
+}
 function makeSpeechFriendly(text){
   return text.replace(/\bReLU\(z\)\s*=\s*max\s*\(0,\s*z\)/gi,'ReLU of z is the maximum of zero and z')
     .replace(/\bmax\s*\(0,\s*z\)/gi,'the maximum of zero and z')
@@ -483,10 +558,14 @@ function speakText(text,handlers={}){
       speechHasBoundaries=true;speechWordStartedAt=performance.now();
       speechWordSyllables=Math.max(1,(word.match(/[aeiouy]+/gi)||[]).length);
       speechWordDuration=Math.max(140,Math.min(520,word.length*62/utterance.rate));
+      speechMouthOpenTarget=Math.min(1,0.55+(speechWordSyllables-1)*0.12);
+      teacherGestureImpulse=1;
+      showSpeakingWord(word);
     },
     onEnd:()=>{
       if(speechUtterance!==utterance)return;
       speechUtterance=null;
+      speechMouthOpenTarget=0;
       resetSpeechAnimation();
       if(handlers.onComplete){handlers.onComplete();return;}
       teacherGesture=0;
@@ -523,12 +602,14 @@ teachingController=new TeachingController({
     $('repeat-step').disabled=!lesson||state==='idle';
     if(state==='speaking'){
       teacherListening=false;
+      teacherSpeaking=true;
+      setTeacherAnimation('speaking');
       lessonPlayback={lessonIndex:currentLesson,stepIndex};
       learningProgress.lessonIndex=currentLesson;learningProgress.stepIndex=stepIndex;
       learningProgress.studied=[...new Set([...learningProgress.studied,currentLesson])];
       saveProgress(learningProgress);
       setStatus(`Concept ${stepIndex+1} of ${lesson.steps.length}: ${lesson.title}`,`Listen to the explanation, then watch the board update.`);
-    }else if(state==='paused'){teacherListening=false;setStatus('Lesson paused.','Resume when you are ready.');}
+    }else if(state==='paused'){teacherListening=false;teacherSpeaking=false;speechMouthOpenTarget=0;setStatus('Lesson paused.','Resume when you are ready.');}
     else if(state==='interrupted'){teacherListening=true;teacherGesture=0;setTeacherAnimation('listening');setStatus('Your teacher is listening.','Ask your question, then resume this step when ready.');}
     else if(state==='waiting'){teacherListening=true;teacherGesture=0;setTeacherAnimation('thinking');setStatus('Your turn to think.','Answer the question, then continue when ready.');}
     else if(state==='complete'){teacherListening=false;teacherGesture=0;lessonPlayback=null;learningProgress.stepIndex=0;saveProgress(learningProgress);setStatus('Explanation complete.','Ask a question or continue to the next concept.');}
@@ -637,23 +718,19 @@ $('pdf-upload').addEventListener('change',async event=>{
   if(!file)return;
   const loadId=++pdfLoadId;
   if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){
-    $('pdf-status').textContent='Choose a PDF file.';
+    await clearPdfState('Choose a PDF file.');
     event.target.value='';
     return;
   }
   if(file.size>20*1024*1024){
-    $('pdf-status').textContent='PDF is larger than 20 MB. Choose a smaller document.';
+    await clearPdfState('PDF is larger than 20 MB. Choose a smaller document.');
     event.target.value='';
     return;
   }
-  $('pdf-status').textContent='Reading PDF text locally. Questions and source text stay on this device.';
-  $('show-pdf-page').disabled=true;
-  $('pdf-page').disabled=true;
+  await clearPdfState('Reading PDF text locally. Questions and source text stay on this device.');
+  if(loadId!==pdfLoadId)return;
   try{
-    activePdfTeaching=null;
     teachingController.stop();
-    pdfDocument?.destroy();
-    pdfPageTexts=[];
     pdfFileName=file.name;
     if(!pdfjsLib){
       const [pdfModule,workerModule]=await Promise.all([
@@ -683,8 +760,7 @@ $('pdf-upload').addEventListener('change',async event=>{
   }catch(error){
     if(loadId!==pdfLoadId)return;
     console.error('PDF could not be read.',error);
-    pdfDocument=null;pdfPageTexts=[];
-    $('pdf-status').textContent=`Could not read this PDF: ${error.message}`;
+    await clearPdfState(`Could not read this PDF: ${error.message}`);
   }
 });
 async function showPdfPage(pageNumber){
@@ -891,7 +967,63 @@ function animate(){
   const delta=clock.getDelta();
   const t=clock.elapsedTime;
   teacherMixer?.update(delta);
-  teacher.position.y=Math.sin(t*1.5)*0.012;
+  teacherGestureImpulse=Math.max(0,teacherGestureImpulse-delta*1.8);
+  const gesturePhase=Math.sin(t*5.5)*teacherGestureImpulse;
+  const speakingPose=teacherSpeaking?1:0;
+  teacher.position.y=Math.sin(t*1.5)*0.008;
+  teacher.rotation.y=speakingPose?0.12:0;
+  if(teacherGestureHeadBone){
+    // The face stays oriented toward the learner while the arm indicates the board.
+    teacherGestureHeadBone.rotation.y=0.08;
+    teacherGestureHeadBone.rotation.x=-0.08+Math.sin(t*0.8)*0.018;
+  }
+  if(teacherGestureSpineBone){
+    teacherGestureSpineBone.rotation.z=0.03+speakingPose*0.025;
+  }
+  teacherGestureBones.forEach(({object,base,name})=>{
+    let targetZ=base.z;
+    let targetX=base.x;
+    let targetY=base.y;
+    if(speakingPose){
+      if(/rightarm$/.test(name)){
+        targetZ=base.z-1.05;
+        targetX=base.x+0.28;
+        targetY=base.y-0.18;
+      }
+      if(/rightforearm$/.test(name)){
+        targetZ=base.z-0.82;
+        targetX=base.x+0.18;
+        targetY=base.y-0.12;
+      }
+    }
+    const blend=Math.min(1,delta*4);
+    object.rotation.z+=(targetZ-object.rotation.z)*blend;
+    object.rotation.x+=(targetX-object.rotation.x)*blend;
+    object.rotation.y+=(targetY-object.rotation.y)*blend;
+  });
+  if(teacherGestureLeftArmBone&&teacherGestureLeftForeArmBone){
+    const leftBlend=Math.min(1,delta*4);
+    const leftArmTarget=speakingPose?-0.18:0;
+    const leftForeArmTarget=speakingPose?-0.12:0;
+    teacherGestureLeftArmBone.rotation.z+=(leftArmTarget-teacherGestureLeftArmBone.rotation.z)*leftBlend;
+    teacherGestureLeftForeArmBone.rotation.z+=(leftForeArmTarget-teacherGestureLeftForeArmBone.rotation.z)*leftBlend;
+  }
+  if(teacherPointer){
+    teacherPointer.visible=Boolean(speakingPose&&teacherGestureRightHandBone);
+    if(teacherPointer.visible){
+      teacherGestureRightHandBone.updateWorldMatrix(true,false);
+      const handPoint=new THREE.Vector3();
+      teacherGestureRightHandBone.getWorldPosition(handPoint);
+      const boardPoint=new THREE.Vector3(1.35,3.15,-1.38);
+      const direction=boardPoint.clone().sub(handPoint);
+      const length=direction.length();
+      if(length>0.01){
+        teacherPointer.position.copy(handPoint).add(boardPoint).multiplyScalar(0.5);
+        teacherPointer.scale.set(1,length,1);
+        teacherPointer.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+      }
+    }
+  }
   head.rotation.y=teacherListening?Math.sin(t*1.5)*0.018:teacherSpeaking?0.07+Math.sin(t*0.7)*0.045:Math.sin(t*0.6)*0.035;
   head.rotation.x=teacherListening?0.055+Math.sin(t*2)*0.012:Math.sin(t*0.8)*0.015;
   const blinkPhase=(t+0.3)%4.2;
@@ -909,8 +1041,11 @@ function animate(){
   const elapsed=performance.now()-speechWordStartedAt;
   const wordPhase=speechHasBoundaries?Math.min(1,elapsed/speechWordDuration):((t*2.2)%1);
   const speakingMouth=teacherSpeaking?(0.08+Math.pow(Math.max(0,Math.sin(wordPhase*Math.PI*speechWordSyllables)),0.7)*0.72):0.08;
-  mouth.scale.y=speakingMouth;
-  const mouthOpen=Math.max(0,(speakingMouth-0.08)/0.72);
+  if(speechHasBoundaries&&elapsed>speechWordDuration)speechMouthOpenTarget=0;
+  const mouthOpenTarget=teacherSpeaking?Math.max(speechMouthOpenTarget,Math.max(0,(speakingMouth-0.08)/0.72)):0;
+  teacherMouthOpen+=(mouthOpenTarget-teacherMouthOpen)*Math.min(1,delta*12);
+  const mouthOpen=teacherMouthOpen;
+  mouth.scale.y=0.08+mouthOpen*0.72;
   teacherMouthMorphs.forEach(({mesh,index})=>{mesh.morphTargetInfluences[index]=mouthOpen;});
   if(teacherJawBone)teacherJawBone.rotation.x=teacherJawBaseRotation-mouthOpen*0.18;
   teacherHalo.material.emissiveIntensity=0.3+Math.sin(t*2)*0.12;

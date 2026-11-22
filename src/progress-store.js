@@ -4,6 +4,37 @@ export function emptyProgress() {
   return { lessonIndex: 0, stepIndex: 0, attempts: [], studied: [], hintUses: 0, hintsSinceAttempt: 0 };
 }
 
+function validAttempt(attempt) {
+  return attempt
+    && Number.isInteger(attempt.lessonIndex)
+    && attempt.lessonIndex >= 0
+    && typeof attempt.correct === 'boolean'
+    && typeof attempt.usedHint === 'boolean'
+    && typeof attempt.at === 'string'
+    && attempt.at.length > 0;
+}
+
+function sanitizeProgress(progress) {
+  const source = progress && typeof progress === 'object' ? progress : {};
+  const attempts = Array.isArray(source.attempts)
+    ? source.attempts.filter(validAttempt).slice(-100)
+    : [];
+  const studied = Array.isArray(source.studied)
+    ? [...new Set(source.studied.filter(Number.isInteger).filter(value => value >= 0))]
+    : [];
+
+  return {
+    lessonIndex: Number.isInteger(source.lessonIndex) && source.lessonIndex >= 0 ? source.lessonIndex : 0,
+    stepIndex: Number.isInteger(source.stepIndex) && source.stepIndex >= 0 ? source.stepIndex : 0,
+    attempts,
+    studied,
+    hintUses: Number.isInteger(source.hintUses) && source.hintUses >= 0 ? source.hintUses : 0,
+    hintsSinceAttempt: Number.isInteger(source.hintsSinceAttempt) && source.hintsSinceAttempt >= 0
+      ? source.hintsSinceAttempt
+      : 0,
+  };
+}
+
 export function loadProgress(storage = globalThis.localStorage) {
   try {
     const value = storage.getItem(STORAGE_KEY);
@@ -14,7 +45,12 @@ export function loadProgress(storage = globalThis.localStorage) {
       if (!Array.isArray(attempts)) throw new Error('Legacy tutor progress is not a list.');
       return {
         ...emptyProgress(),
-        attempts: attempts.filter(item => Number.isInteger(item.lesson) && typeof item.correct === 'boolean')
+        attempts: attempts.filter(item => item
+          && Number.isInteger(item.lesson)
+          && item.lesson >= 0
+          && typeof item.correct === 'boolean'
+          && typeof item.at === 'string'
+          && item.at.length > 0)
           .slice(-100)
           .map(item => ({ lessonIndex: item.lesson, correct: item.correct, usedHint: false, at: item.at })),
       };
@@ -23,14 +59,7 @@ export function loadProgress(storage = globalThis.localStorage) {
     if (!parsed || !Array.isArray(parsed.attempts) || !Array.isArray(parsed.studied)) {
       throw new Error('Saved tutor progress has an invalid shape.');
     }
-    return {
-      lessonIndex: Number.isInteger(parsed.lessonIndex) && parsed.lessonIndex >= 0 ? parsed.lessonIndex : 0,
-      stepIndex: Number.isInteger(parsed.stepIndex) && parsed.stepIndex >= 0 ? parsed.stepIndex : 0,
-      attempts: parsed.attempts.slice(-100),
-      studied: [...new Set(parsed.studied.filter(Number.isInteger))],
-      hintUses: Number.isInteger(parsed.hintUses) && parsed.hintUses >= 0 ? parsed.hintUses : 0,
-      hintsSinceAttempt: Number.isInteger(parsed.hintsSinceAttempt) && parsed.hintsSinceAttempt >= 0 ? parsed.hintsSinceAttempt : 0,
-    };
+    return sanitizeProgress(parsed);
   } catch (error) {
     console.warn('Could not read saved tutor progress; starting with an empty record.', error);
     return emptyProgress();
@@ -38,7 +67,7 @@ export function loadProgress(storage = globalThis.localStorage) {
 }
 
 export function saveProgress(progress, storage = globalThis.localStorage) {
-  storage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  storage.setItem(STORAGE_KEY, JSON.stringify(sanitizeProgress(progress)));
 }
 
 export function recordAttempt(progress, lessonIndex, correct, usedHint = false) {

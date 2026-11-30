@@ -156,17 +156,21 @@ def generate_snapshots(events):
             len(delayed_independent)
         )
 
+
         # ------------------------------------
         # Metacognitive features
         # ------------------------------------
 
-        # Use first attempts to avoid counting retries twice
-        first_attempts = (
-            answers.sort_values("attempt_count")
-            .drop_duplicates("question_id", keep="first")
+        # Use diagnostic and practice evidence only.
+        # Transfer and delayed assessments are reserved
+        # exclusively for calculating the mastery target.
+
+        learning_answers = pd.concat(
+            [diagnostic, practice],
+            axis=0
         )
 
-        valid_confidence = first_attempts.dropna(
+        valid_confidence = learning_answers.dropna(
             subset=["confidence", "correct"]
         )
 
@@ -189,6 +193,7 @@ def generate_snapshots(events):
             else np.nan
         )
 
+
         # ------------------------------------
         # Reasoning features
         # ------------------------------------
@@ -199,8 +204,8 @@ def generate_snapshots(events):
             else np.nan
         )
 
-        valid_misconceptions = first_attempts[
-            first_attempts["misconception_detected"].notna()
+        valid_misconceptions = learning_answers[
+            learning_answers["misconception_detected"].notna()
         ]
 
         misconception_rate = calculate_ratio(

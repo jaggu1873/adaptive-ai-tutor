@@ -51,6 +51,12 @@ def validate_datasets(datasets):
     reference_columns = None
     student_sets = {}
 
+    non_feature_columns = [
+        "student_id",
+        "concept_id",
+        TARGET
+    ]
+
     for name, df in datasets.items():
 
         print(f"\n{name.upper()} DATASET")
@@ -58,13 +64,18 @@ def validate_datasets(datasets):
 
         print("Shape:", df.shape)
 
-        assert "student_id" in df.columns
-        assert TARGET in df.columns
+        # Required columns
+        required_columns = non_feature_columns
 
-        # Check feature consistency
+        for column in required_columns:
+            assert column in df.columns, (
+                f"Missing required column: {column}"
+            )
+
+        # Identify actual ANN input features
         feature_columns = [
             col for col in df.columns
-            if col not in ["student_id", TARGET]
+            if col not in non_feature_columns
         ]
 
         if reference_columns is None:
@@ -73,6 +84,10 @@ def validate_datasets(datasets):
             assert feature_columns == reference_columns, (
                 "Feature columns do not match."
             )
+
+        assert len(feature_columns) == 10, (
+            f"Expected 10 ANN features, got {len(feature_columns)}"
+        )
 
         # Missing values
         assert not df.isna().any().any(), (
@@ -98,15 +113,19 @@ def validate_datasets(datasets):
         # Duplicate student-concept records
         assert not df.duplicated(
             subset=["student_id", "concept_id"]
-        ).any() if "concept_id" in df.columns else True
+        ).any(), (
+            f"Duplicate student-concept records in {name}"
+        )
 
         student_sets[name] = set(df["student_id"])
 
         print("Rows:", len(df))
         print("Students:", df["student_id"].nunique())
+        print("Concepts:", df["concept_id"].nunique())
         print("Input features:", len(feature_columns))
         print("Missing values: 0")
         print("Infinite values: 0")
+        print("Student-concept uniqueness: PASSED")
         print(
             "Target range:",
             round(df[TARGET].min(), 4),

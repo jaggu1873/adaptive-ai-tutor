@@ -1,0 +1,85 @@
+{
+  "model": "LearnerMasteryANN",
+  "architecture": {
+    "input_size": 13,
+    "layers": [
+      {
+        "type": "Linear",
+        "in_features": 13,
+        "out_features": 32
+      },
+      {
+        "type": "ReLU"
+      },
+      {
+        "type": "Dropout",
+        "p": 0.15
+      },
+      {
+        "type": "Linear",
+        "in_features": 32,
+        "out_features": 16
+      },
+      {
+        "type": "ReLU"
+      },
+      {
+        "type": "Linear",
+        "in_features": 16,
+        "out_features": 1
+      },
+      {
+        "type": "Sigmoid"
+      }
+    ]
+  },
+  "feature_order": [
+    "diagnostic_accuracy",
+    "practice_accuracy",
+    "avg_confidence",
+    "confidence_calibration_error",
+    "explain_back_score",
+    "misconception_rate",
+    "independent_attempt_rate",
+    "hint_usage_rate",
+    "independent_retry_success",
+    "retry_observation_available"
+  ],
+  "concept_mapping": {
+    "activation_function": 0,
+    "artificial_neuron": 1,
+    "backpropagation": 2
+  },
+  "seed": 42,
+  "training": {
+    "optimizer": "Adam",
+    "loss": "MSELoss",
+    "learning_rate": 0.001,
+    "batch_size": 32,
+    "max_epochs": 150,
+    "patience": 15,
+    "epochs_ran": 40,
+    "best_epoch": 25,
+    "best_validation_loss": 0.04879064857959747,
+    "stopped_early": true,
+    "device": "cpu",
+    "training_target_mean": 0.55349200963974
+  },
+  "test_metrics": {
+    "LearnerMasteryANN": {
+      "mae": 0.17104816436767578,
+      "rmse": 0.21004151860582335,
+      "r2": 0.26741594076156616
+    },
+    "Training-target mean": {
+      "mae": 0.20364868640899658,
+      "rmse": 0.24571582749225038,
+      "r2": -0.0025670528411865234
+    },
+    "LinearRegression": {
+      "mae": 0.17118945717811584,
+      "rmse": 0.2094896571945291,
+      "r2": 0.27126044034957886
+    }
+  }
+}

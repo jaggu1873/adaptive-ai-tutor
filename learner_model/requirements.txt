@@ -2,3 +2,8 @@ numpy
 pandas
 scikit-learn
 joblib
+fastapi
+uvicorn
+torch
+httpx
+pytest

@@ -404,12 +404,9 @@ def main() -> None:
         "architecture": {
             "input_size": INPUT_SIZE,
             "layers": [
-                {"type": "Linear", "in_features": INPUT_SIZE, "out_features": 32},
+                {"type": "Linear", "in_features": INPUT_SIZE, "out_features": 8},
                 {"type": "ReLU"},
-                {"type": "Dropout", "p": 0.15},
-                {"type": "Linear", "in_features": 32, "out_features": 16},
-                {"type": "ReLU"},
-                {"type": "Linear", "in_features": 16, "out_features": 1},
+                {"type": "Linear", "in_features": 8, "out_features": 1},
                 {"type": "Sigmoid"},
             ],
         },

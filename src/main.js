@@ -7,6 +7,24 @@ import { StudentKnowledgeModel } from './student-knowledge-model.js';
 import { BrowserSpeechProvider } from './voice-provider.js';
 import './style.css';
 
+const MASTERY_API_BASE_URL = (
+  import.meta.env.VITE_MASTERY_API_BASE_URL || 'http://127.0.0.1:8000'
+).replace(/\/+$/, '');
+const MASTERY_DEMO_PAYLOAD = Object.freeze({
+  student_id: 'demo_student',
+  concept_id: 'artificial_neuron',
+  diagnostic_accuracy: 0.6,
+  practice_accuracy: 0.7,
+  avg_confidence: 0.6,
+  confidence_calibration_error: 0.2,
+  explain_back_score: 0.5,
+  misconception_rate: 0.3,
+  independent_attempt_rate: 0.7,
+  hint_usage_rate: 0.3,
+  independent_retry_success: 0.8,
+  retry_observation_available: 1,
+});
+
 let pdfjsLib=null;
 const speechProvider=new BrowserSpeechProvider();
 const container = document.querySelector('#scene-container');
@@ -538,6 +556,71 @@ teachingController=new TeachingController({
   },
 });
 function output(html){$('interaction-output').innerHTML=html;}
+$('mastery-demo-run').addEventListener('click', async () => {
+  const button = $('mastery-demo-run');
+  const resultPanel = $('mastery-demo-output');
+  button.disabled = true;
+  resultPanel.dataset.state = 'loading';
+  resultPanel.textContent = 'Loading sample demonstration data from the mastery API…';
+
+  try {
+    const response = await fetch(`${MASTERY_API_BASE_URL}/recommend`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(MASTERY_DEMO_PAYLOAD),
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok) {
+      const detail = typeof result?.detail === 'string'
+        ? result.detail
+        : Array.isArray(result?.detail)
+          ? result.detail.map(item => `${item.loc?.at(-1) || 'request'}: ${item.msg}`).join('; ')
+          : `The API returned HTTP ${response.status}.`;
+      throw new Error(detail);
+    }
+    if (
+      !Number.isFinite(result?.mastery_percentage)
+      || !['intervention_category', 'recommended_action', 'recommendation_reason']
+        .every(field => typeof result[field] === 'string' && result[field])
+    ) {
+      throw new Error('The API response is missing required mastery recommendation fields.');
+    }
+
+    const content = document.createDocumentFragment();
+    const sampleLabel = document.createElement('p');
+    sampleLabel.className = 'mastery-demo-sample-label';
+    sampleLabel.textContent = 'Sample demonstration result · not actual learner telemetry.';
+    content.append(sampleLabel);
+
+    const details = document.createElement('dl');
+    const fields = [
+      ['Predicted mastery', `${result.mastery_percentage.toFixed(1)}%`],
+      ['Intervention category', result.intervention_category],
+      ['Recommended action', result.recommended_action],
+      ['Reason', result.recommendation_reason],
+    ];
+    if (result.suggested_activity) fields.push(['Suggested activity', result.suggested_activity]);
+    if (result.next_step) fields.push(['Next step', result.next_step]);
+    for (const [label, value] of fields) {
+      const term = document.createElement('dt');
+      term.textContent = label;
+      const description = document.createElement('dd');
+      description.textContent = String(value);
+      details.append(term, description);
+    }
+    content.append(details);
+    resultPanel.replaceChildren(content);
+    resultPanel.dataset.state = 'success';
+  } catch (error) {
+    resultPanel.dataset.state = 'error';
+    const explanation = error instanceof TypeError
+      ? `Could not reach ${MASTERY_API_BASE_URL}. Check that the backend is running and allows this frontend origin (${window.location.origin}) through CORS.`
+      : error.message;
+    resultPanel.textContent = `Sample demonstration unavailable: ${explanation}`;
+  } finally {
+    button.disabled = false;
+  }
+});
 $('start-lesson').addEventListener('click',()=>{
   if(['interrupted','stopped','waiting'].includes(teachingController.state))teachingController.resume();
   else if(!teachingController.lesson&&learningProgress.stepIndex>0){

@@ -74,6 +74,17 @@
               <p class="local-privacy-note">Rule-based mode: PDF text and questions are processed locally. No API key or AI provider is used.</p>
               <button class="secondary-button" id="ask-text-question">Ask teacher locally</button>
             </div>
+            <section class="mastery-demo" aria-labelledby="mastery-demo-title">
+              <div class="mastery-demo-heading">
+                <strong id="mastery-demo-title">Mastery Model Demo</strong>
+                <span class="mastery-demo-badge">SAMPLE DATA</span>
+              </div>
+              <p>This sends a fixed example feature payload. It does not use or represent actual learner telemetry.</p>
+              <button class="secondary-button" id="mastery-demo-run" type="button">Run sample recommendation</button>
+              <div class="mastery-demo-result" id="mastery-demo-output" role="status" aria-live="polite">
+                Sample demonstration only · not actual learner telemetry.
+              </div>
+            </section>
             <div class="interaction-output" id="interaction-output" aria-live="polite">Choose an activity and your teacher will guide you.</div>
           </article>
         </section>

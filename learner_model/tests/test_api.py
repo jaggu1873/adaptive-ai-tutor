@@ -35,6 +35,34 @@ def test_health_endpoint(client):
     assert response.json()["model"] == "LearnerMasteryANN"
 
 
+@pytest.mark.parametrize("origin", ["http://localhost:5173", "http://localhost:5174"])
+def test_cors_allows_vite_frontend_origins(client, origin):
+    response = client.options(
+        "/recommend",
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == origin
+    assert "POST" in response.headers["access-control-allow-methods"]
+    assert "content-type" in response.headers["access-control-allow-headers"].lower()
+
+
+def test_cors_does_not_allow_arbitrary_origins(client):
+    response = client.options(
+        "/recommend",
+        headers={
+            "Origin": "http://example.invalid",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert "access-control-allow-origin" not in response.headers
+
+
 @pytest.mark.parametrize(
     "concept_id",
     ["activation_function", "artificial_neuron", "backpropagation"],

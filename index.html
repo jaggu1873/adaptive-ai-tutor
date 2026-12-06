@@ -3,31 +3,90 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#071426" />
-    <title>Adaptive Tutor — Virtual Classroom</title>
+    <meta name="theme-color" content="#f5f8fc" />
+    <title>Adaptive Tutor — Your AI Teacher</title>
   </head>
   <body>
     <div id="app">
       <aside class="sidebar">
-        <div class="brand"><span class="brand-mark">✦</span><div><strong>LOCAL TEACHER</strong><small>PERSONAL CLASSROOM</small></div></div>
-        <div class="nav-label">CLASSROOM</div>
-        <button class="nav-item active" data-panel="lesson"><span>▣</span> Live lesson</button>
-        <button class="nav-item" data-panel="questions"><span>◇</span> Questions</button>
+        <div class="brand"><span class="brand-mark">✦</span><div><strong>STUDY MATE</strong><small>YOUR AI TEACHER</small></div></div>
+        <div class="nav-label">LEARNING SPACE</div>
+        <button class="nav-item active" data-panel="lesson"><span>▣</span> Teach</button>
+        <button class="nav-item" data-panel="questions"><span>◇</span> Ask a question</button>
         <button class="nav-item" data-panel="memory"><span>✧</span> Memory aids</button>
         <button class="nav-item" data-panel="progress"><span>▥</span> My progress</button>
-        <div class="sidebar-bottom"><div class="status-dot"></div><div><strong>Classroom ready</strong><small>Prototype · Local browser</small></div></div>
+        <div class="sidebar-bottom"><div class="status-dot"></div><div><strong>Ready when you are</strong><small>Private · Runs in your browser</small></div></div>
       </aside>
 
       <main class="workspace">
         <header class="topbar">
-          <div><div class="eyebrow">YOUR PERSONAL LOCAL TEACHER</div><h1>Welcome to your classroom</h1></div>
-          <div class="topic-pill"><span class="live-dot"></span> LESSON 01 <b>·</b> Neural Networks</div>
+          <div><div class="eyebrow">YOUR PERSONAL STUDY COMPANION</div><h1>Let’s learn it together.</h1></div>
+          <div class="topic-pill"><span class="live-dot"></span> LOCAL TEACHER <b>·</b> <span id="app-state">READY</span></div>
         </header>
 
-        <section class="classroom-card">
-          <div class="scene-heading"><div><span class="scene-kicker">3D VIRTUAL CLASSROOM</span><h2>Learn by seeing and doing.</h2></div><div class="scene-tip">Drag to look around · Scroll to zoom</div></div>
-          <div id="scene-container" aria-label="Interactive 3D classroom with human-like virtual teacher and whiteboard"></div>
-          <div class="scene-caption" aria-live="polite"><span class="caption-orb">✦</span><div><strong id="teacher-status">Your virtual teacher is ready.</strong><small id="teacher-substatus">Start the lesson when you are ready.</small></div><span class="ready-badge" id="classroom-badge"><i></i> READY</span></div>
+        <section class="teaching-stage" aria-label="Teacher and lesson board">
+          <article class="teacher-card" id="teacher-assistant" data-state="ready" data-mouth-shape="closed" aria-label="Illustrated AI teacher">
+            <div class="teacher-card-top">
+              <div><span class="scene-kicker">YOUR TEACHER</span><h2>Here to help</h2></div>
+              <span class="ready-badge" id="classroom-badge"><i></i> READY</span>
+            </div>
+            <div class="teacher-illustration">
+              <div class="teacher-halo"></div>
+              <svg class="teacher-avatar" viewBox="0 0 420 460" role="img" aria-label="Friendly illustrated teacher">
+                <ellipse cx="210" cy="435" rx="125" ry="15" fill="#dce8f3"/>
+                <path d="M92 452c5-91 46-144 118-144s113 53 118 144z" fill="#3977bd"/>
+                <path d="M172 308h76l18 42-56 49-56-49z" fill="#fff"/>
+                <path d="M193 348h34l-8 43h-18z" fill="#efb84c"/>
+                <path d="M178 283h64v55c-16 15-48 15-64 0z" fill="#d99c78"/>
+                <path d="M128 151c0-77 36-119 83-119 58 0 88 43 83 126l-10 89c-6 55-39 87-76 87-40 0-73-33-80-86z" fill="#e5ad8b"/>
+                <path d="M123 180c-18-73 1-132 42-154 38-20 100-10 122 22 17 25 19 67 11 99-12-31-31-48-55-56-33 32-73 43-120 40z" fill="#3c2b2c"/>
+                <path d="M133 138c-13 9-22 25-18 43 3 14 12 23 23 25" fill="#e5ad8b"/>
+                <path d="M286 138c13 9 22 25 18 43-3 14-12 23-23 25" fill="#e5ad8b"/>
+                <path d="M153 168q23-19 47 0" fill="none" stroke="#573a33" stroke-width="8" stroke-linecap="round"/>
+                <path d="M220 168q23-19 47 0" fill="none" stroke="#573a33" stroke-width="8" stroke-linecap="round"/>
+                <g class="teacher-eyes">
+                  <ellipse cx="177" cy="190" rx="14" ry="17" fill="#fff"/>
+                  <ellipse cx="243" cy="190" rx="14" ry="17" fill="#fff"/>
+                  <g class="teacher-pupils" fill="#3e617a"><ellipse cx="180" cy="192" rx="7" ry="9"/><ellipse cx="246" cy="192" rx="7" ry="9"/></g>
+                  <g class="teacher-eye-highlights" fill="#fff"><circle cx="182" cy="188" r="3"/><circle cx="248" cy="188" r="3"/></g>
+                  <path d="M163 190q14 15 28 0M229 190q14 15 28 0" class="teacher-blink"/>
+                </g>
+                <path d="M210 190l-8 40q8 8 18 0" fill="none" stroke="#bd8068" stroke-width="5" stroke-linecap="round"/>
+                <ellipse cx="158" cy="229" rx="13" ry="7" fill="#d9877c" opacity=".22"/>
+                <ellipse cx="262" cy="229" rx="13" ry="7" fill="#d9877c" opacity=".22"/>
+                <path id="teacher-mouth-closed" d="M184 251q26 20 52 0" fill="none" stroke="#874e4c" stroke-width="6" stroke-linecap="round"/>
+                <ellipse id="teacher-mouth-open" cx="210" cy="254" rx="17" ry="5" fill="#733d42"/>
+                <path id="teacher-mouth-teeth" d="M196 252q14 5 28 0v5q-14 7-28 0z" fill="#fff5e8"/>
+                <path d="M134 327l-45 44 31 34 56-46M286 327l45 44-31 34-56-46" fill="#3977bd" stroke="#2e659f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+                <g class="teacher-pointing-arm">
+                  <path d="M286 327l54-42 38-42" fill="none" stroke="#3977bd" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M375 245l14-35 8 31 20 8-34 7z" fill="#e5ad8b" stroke="#d99c78" stroke-width="4" stroke-linejoin="round"/>
+                </g>
+                <path d="M181 310l29 28 29-28" fill="none" stroke="#dbeaf8" stroke-width="5"/>
+                <circle cx="210" cy="351" r="7" fill="#efb84c"/>
+              </svg>
+              <div class="teacher-spark teacher-spark-one">✦</div><div class="teacher-spark teacher-spark-two">✧</div>
+            </div>
+            <div class="teacher-caption" aria-live="polite">
+              <span class="caption-orb">✦</span>
+              <div><strong id="teacher-status">Your teacher is ready.</strong><small id="teacher-substatus">Choose a lesson and we’ll take it one step at a time.</small></div>
+            </div>
+            <div class="teacher-speech-line"><span class="speech-indicator"></span><span id="teacher-speech-caption">Let’s make this idea clear.</span></div>
+          </article>
+          <article class="board-card">
+            <div class="board-card-heading">
+              <div><span class="scene-kicker">VISUAL EXPLANATION</span><h2>Let’s draw it out</h2></div>
+              <span class="board-live"><i></i> <span id="board-state-label">READY</span></span>
+            </div>
+            <div class="board-frame">
+              <div class="board-toolbar"><span></span><span></span><span></span><small id="board-toolbar-label">LESSON BOARD</small></div>
+              <canvas id="teaching-board" width="1200" height="760" role="img" aria-label="Lesson diagram board"></canvas>
+            </div>
+            <div class="board-footnote">
+              <span>✎</span><span id="board-step-caption">Ideas and diagrams appear here as your teacher explains.</span>
+              <div class="board-progress" id="board-progress" role="progressbar" aria-label="Explanation progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><i id="board-progress-fill"></i></div>
+            </div>
+          </article>
         </section>
 
         <section class="lower-grid">
@@ -57,7 +116,7 @@
               <input id="pdf-upload" type="file" accept="application/pdf,.pdf">
               <label class="visual-mode-label" for="visual-mode">PRESENTATION MODE</label>
               <select id="visual-mode" aria-label="Choose lesson visual presentation">
-                <option value="lesson">Generated lesson board</option>
+                <option value="lesson">Generated explanation board</option>
                 <option value="pdf" disabled>Uploaded PDF page</option>
               </select>
               <div class="pdf-page-controls">
@@ -77,7 +136,7 @@
             <div class="interaction-output" id="interaction-output" aria-live="polite">Choose an activity and your teacher will guide you.</div>
           </article>
         </section>
-        <footer>BUILT FOR CURIOUS MINDS <span>·</span> LOCAL RULE-BASED TUTOR <span>·</span> EARLY PROTOTYPE</footer>
+        <footer>BUILT FOR CURIOUS MINDS <span>·</span> PRIVATE, LOCAL LEARNING <span>·</span> EARLY PROTOTYPE</footer>
       </main>
     </div>
     <script type="module" src="/src/main.js"></script>

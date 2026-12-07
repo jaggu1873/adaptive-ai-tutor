@@ -27,7 +27,7 @@ export class TeachingController {
     this.presentStep();
   }
 
-  presentStep() {
+  presentStep({ autoSpeak = true } = {}) {
     if (!this.lesson || this.stepIndex >= this.lesson.steps.length) {
       if (this.lesson) this.stepIndex = this.lesson.steps.length - 1;
       this.state = 'complete';
@@ -36,6 +36,13 @@ export class TeachingController {
     }
     const runId = ++this.runId;
     const step = this.lesson.steps[this.stepIndex];
+    if (!autoSpeak) {
+      this.state = 'paused';
+      this.onState(this.state, this.lesson, this.stepIndex);
+      if (step.gesture) this.playGesture(step.gesture);
+      this.showBoard(this.lesson.board, step);
+      return;
+    }
     this.state = 'speaking';
     this.onState(this.state, this.lesson, this.stepIndex);
     if (step.gesture) this.playGesture(step.gesture);
@@ -104,11 +111,31 @@ export class TeachingController {
 
   nextStep() {
     if (!this.lesson) return;
+    const autoSpeak = this.state !== 'paused';
     this.runId += 1;
     this.stopSpeech();
     this.interrupted = false;
     this.stepIndex = Math.min(this.stepIndex + 1, this.lesson.steps.length);
-    this.presentStep();
+    this.presentStep({ autoSpeak });
+  }
+
+  previousStep() {
+    if (!this.lesson) return;
+    const autoSpeak = this.state !== 'paused';
+    this.runId += 1;
+    this.stopSpeech();
+    this.interrupted = false;
+    this.stepIndex = Math.max(0, this.stepIndex - 1);
+    this.presentStep({ autoSpeak });
+  }
+
+  goToStep(index, { autoSpeak = true } = {}) {
+    if (!this.lesson || !Number.isInteger(index)) return;
+    this.runId += 1;
+    this.stopSpeech();
+    this.interrupted = false;
+    this.stepIndex = Math.max(0, Math.min(index, this.lesson.steps.length - 1));
+    this.presentStep({ autoSpeak });
   }
 
   repeatStep() {

@@ -24,6 +24,12 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.models.mastery_model import LearnerMasteryANN  # noqa: E402
 from src.policy.adaptive_policy import recommend_intervention  # noqa: E402
+from src.api.content_routes import router as content_router  # noqa: E402
+from src.api.event_routes import router as event_router  # noqa: E402
+from src.api.document_routes import router as document_router  # noqa: E402
+from src.api.teaching_routes import router as teaching_router  # noqa: E402
+from src.api.evidence_routes import router as evidence_router  # noqa: E402
+from src.teaching.provider import OllamaProvider  # noqa: E402
 
 
 MODEL_DIR = PROJECT_ROOT / "models"
@@ -145,8 +151,13 @@ def load_runtime() -> ModelRuntime:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.runtime = load_runtime()
-    yield
-    app.state.runtime = None
+    app.state.teaching_provider = OllamaProvider()
+    try:
+        yield
+    finally:
+        await app.state.teaching_provider.aclose()
+        app.state.runtime = None
+        app.state.teaching_provider = None
 
 
 app = FastAPI(
@@ -161,11 +172,21 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:5174"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
+    ],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(content_router)
+app.include_router(event_router)
+app.include_router(document_router)
+app.include_router(teaching_router)
+app.include_router(evidence_router)
 
 
 @app.get("/health")

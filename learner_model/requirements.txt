@@ -1,0 +1,13 @@
+numpy
+pandas
+scikit-learn
+joblib
+fastapi
+uvicorn
+torch
+httpx
+pytest
+pypdf>=5.0,<8
+python-multipart>=0.0.9,<1
+sentence-transformers==5.7.0
+transformers==4.57.6

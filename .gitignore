@@ -4,3 +4,10 @@ dist/
 .env.*
 !.env.example
 .venv/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Synthetic and processed datasets
+learner_model/data/

@@ -1,8 +1,111 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f7fb" />
+    <title>Adaptive AI Tutor — Interactive Learning Studio</title>
+  </head>
+  <body>
+    <!-- Student Sign-In Experience -->
+    <main id="sign-in-screen" class="sign-in-screen" aria-labelledby="sign-in-title">
+      <div class="sign-in-shell">
+        <section class="sign-in-hero" aria-label="About Adaptive AI Tutor">
+          <div class="sign-in-hero-top">
+            <div class="brand">
+              <span class="brand-mark" aria-hidden="true">✦</span>
+              <div>
+                <strong>ADAPTIVE TUTOR</strong>
+                <small>INTERACTIVE LEARNING STUDIO</small>
+              </div>
+            </div>
+            <button class="icon-pill-button" id="signin-theme-toggle" type="button" aria-label="Switch color theme">
+              <span class="theme-icon" aria-hidden="true">◐</span>
+              <span class="theme-label">Theme</span>
+            </button>
+          </div>
+          <div class="hero-copy">
+            <span class="eyebrow">HOW YOU LEARN HERE</span>
+            <h2>Learn step by step, practice thoughtfully, and see real growth.</h2>
+            <p>Your local virtual tutor teaches directly from your uploaded course PDFs, adapts practice to your progress, and helps you build genuine mastery.</p>
+          </div>
+          <ol class="learning-cycle-list" aria-label="Learning cycle">
+            <li><span class="cycle-step">1</span><div><strong>Teach</strong><small>Watch guided source-grounded lessons with synchronized subtitles</small></div></li>
+            <li><span class="cycle-step">2</span><div><strong>Practice</strong><small>Solve tailored numerical, choice, and conceptual questions</small></div></li>
+            <li><span class="cycle-step">3</span><div><strong>Observe &amp; Understand</strong><small>Track confidence, clues, retries, and own-words explanations</small></div></li>
+            <li><span class="cycle-step">4</span><div><strong>Adapt</strong><small>Get personalized next-step recommendations backed by real evidence</small></div></li>
+          </ol>
+        </section>
+
+        <section class="sign-in-card">
+          <div class="eyebrow">STUDENT ACCESS</div>
+          <h1 id="sign-in-title">Sign in to your classroom</h1>
+          <p class="sign-in-description">Enter your Student ID and name to load your lessons, practice history, and progress insights.</p>
+          <form id="student-sign-in-form" novalidate>
+            <div class="field-group">
+              <label for="student-id">Student ID / USN</label>
+              <input id="student-id" name="studentId" type="text" maxlength="128" autocomplete="username" placeholder="e.g. 1AB23CS001" required aria-describedby="student-id-error" />
+              <p class="field-error" id="student-id-error" hidden></p>
+            </div>
+            <div class="field-group">
+              <label for="student-name">Student Name</label>
+              <input id="student-name" name="studentName" type="text" maxlength="100" autocomplete="name" placeholder="Enter your full name" required aria-describedby="student-name-error" />
+              <p class="field-error" id="student-name-error" hidden></p>
+            </div>
+            <p class="sign-in-message" id="sign-in-message" role="status" aria-live="polite"></p>
+            <button class="primary-button sign-in-submit" type="submit">Enter Classroom</button>
+          </form>
+          <p class="sign-in-note">Local demo student entry. Assessment records and study materials stay in your local workspace.</p>
+        </section>
+      </div>
+    </main>
+
+    <!-- Main Application Workspace -->
+    <div id="app" class="app-shell" hidden>
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <div>
+            <strong>ADAPTIVE TUTOR</strong>
+            <small>LOCAL CLASSROOM</small>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Learning sections">
+          <div class="nav-label">WORKSPACE</div>
+          <button class="nav-item active" data-panel="learn" type="button" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            </span>
+            <span class="nav-text">Classroom</span>
+          </button>
+          <button class="nav-item" data-panel="practice" type="button">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            </span>
+            <span class="nav-text">Practice</span>
+          </button>
+          <button class="nav-item" data-panel="materials" type="button">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            </span>
+            <span class="nav-text">Study Materials</span>
+          </button>
+          <button class="nav-item" data-panel="progress" type="button">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            </span>
+            <span class="nav-text">My Progress</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <span class="status-dot" id="backend-status-dot" data-state="checking" aria-hidden="true"></span>
+          <div class="sidebar-status-copy">
+            <strong id="backend-status-label">Connecting…</strong>
+            <small>Local AI · Qwen3:4b</small>
+          </div>
+        </div>
     <meta name="theme-color" content="#f5f8fc" />
     <title>Adaptive Tutor — Your AI Teacher</title>
   </head>
@@ -18,127 +121,446 @@
         <div class="sidebar-bottom"><div class="status-dot"></div><div><strong>Ready when you are</strong><small>Private · Runs in your browser</small></div></div>
       </aside>
 
-      <main class="workspace">
+      <div class="workspace-frame">
         <header class="topbar">
-          <div><div class="eyebrow">YOUR PERSONAL STUDY COMPANION</div><h1>Let’s learn it together.</h1></div>
-          <div class="topic-pill"><span class="live-dot"></span> LOCAL TEACHER <b>·</b> <span id="app-state">READY</span></div>
+          <div class="topbar-title-group">
+            <h1 id="welcome-title">Welcome to your classroom</h1>
+            <div class="topic-pill" title="Active lesson">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span id="active-topic-label">NO LESSON SELECTED</span>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-pill-button" id="theme-toggle" type="button" aria-label="Switch color theme">
+              <span class="theme-icon" aria-hidden="true">◐</span>
+              <span id="theme-toggle-label">Dark mode</span>
+            </button>
+            <div class="student-badge">
+              <span class="student-avatar-dot" aria-hidden="true"></span>
+              <span id="student-session-label"></span>
+            </div>
+            <span id="student-session-message" role="status" aria-live="polite"></span>
+            <button class="secondary-button compact-button" id="sign-out" type="button">Sign Out</button>
+          </div>
         </header>
 
-        <section class="teaching-stage" aria-label="Teacher and lesson board">
-          <article class="teacher-card" id="teacher-assistant" data-state="ready" data-mouth-shape="closed" aria-label="Illustrated AI teacher">
-            <div class="teacher-card-top">
-              <div><span class="scene-kicker">YOUR TEACHER</span><h2>Here to help</h2></div>
-              <span class="ready-badge" id="classroom-badge"><i></i> READY</span>
-            </div>
-            <div class="teacher-illustration">
-              <div class="teacher-halo"></div>
-              <svg class="teacher-avatar" viewBox="0 0 420 460" role="img" aria-label="Friendly illustrated teacher">
-                <ellipse cx="210" cy="435" rx="125" ry="15" fill="#dce8f3"/>
-                <path d="M92 452c5-91 46-144 118-144s113 53 118 144z" fill="#3977bd"/>
-                <path d="M172 308h76l18 42-56 49-56-49z" fill="#fff"/>
-                <path d="M193 348h34l-8 43h-18z" fill="#efb84c"/>
-                <path d="M178 283h64v55c-16 15-48 15-64 0z" fill="#d99c78"/>
-                <path d="M128 151c0-77 36-119 83-119 58 0 88 43 83 126l-10 89c-6 55-39 87-76 87-40 0-73-33-80-86z" fill="#e5ad8b"/>
-                <path d="M123 180c-18-73 1-132 42-154 38-20 100-10 122 22 17 25 19 67 11 99-12-31-31-48-55-56-33 32-73 43-120 40z" fill="#3c2b2c"/>
-                <path d="M133 138c-13 9-22 25-18 43 3 14 12 23 23 25" fill="#e5ad8b"/>
-                <path d="M286 138c13 9 22 25 18 43-3 14-12 23-23 25" fill="#e5ad8b"/>
-                <path d="M153 168q23-19 47 0" fill="none" stroke="#573a33" stroke-width="8" stroke-linecap="round"/>
-                <path d="M220 168q23-19 47 0" fill="none" stroke="#573a33" stroke-width="8" stroke-linecap="round"/>
-                <g class="teacher-eyes">
-                  <ellipse cx="177" cy="190" rx="14" ry="17" fill="#fff"/>
-                  <ellipse cx="243" cy="190" rx="14" ry="17" fill="#fff"/>
-                  <g class="teacher-pupils" fill="#3e617a"><ellipse cx="180" cy="192" rx="7" ry="9"/><ellipse cx="246" cy="192" rx="7" ry="9"/></g>
-                  <g class="teacher-eye-highlights" fill="#fff"><circle cx="182" cy="188" r="3"/><circle cx="248" cy="188" r="3"/></g>
-                  <path d="M163 190q14 15 28 0M229 190q14 15 28 0" class="teacher-blink"/>
-                </g>
-                <path d="M210 190l-8 40q8 8 18 0" fill="none" stroke="#bd8068" stroke-width="5" stroke-linecap="round"/>
-                <ellipse cx="158" cy="229" rx="13" ry="7" fill="#d9877c" opacity=".22"/>
-                <ellipse cx="262" cy="229" rx="13" ry="7" fill="#d9877c" opacity=".22"/>
-                <path id="teacher-mouth-closed" d="M184 251q26 20 52 0" fill="none" stroke="#874e4c" stroke-width="6" stroke-linecap="round"/>
-                <ellipse id="teacher-mouth-open" cx="210" cy="254" rx="17" ry="5" fill="#733d42"/>
-                <path id="teacher-mouth-teeth" d="M196 252q14 5 28 0v5q-14 7-28 0z" fill="#fff5e8"/>
-                <path d="M134 327l-45 44 31 34 56-46M286 327l45 44-31 34-56-46" fill="#3977bd" stroke="#2e659f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-                <g class="teacher-pointing-arm">
-                  <path d="M286 327l54-42 38-42" fill="none" stroke="#3977bd" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M375 245l14-35 8 31 20 8-34 7z" fill="#e5ad8b" stroke="#d99c78" stroke-width="4" stroke-linejoin="round"/>
-                </g>
-                <path d="M181 310l29 28 29-28" fill="none" stroke="#dbeaf8" stroke-width="5"/>
-                <circle cx="210" cy="351" r="7" fill="#efb84c"/>
-              </svg>
-              <div class="teacher-spark teacher-spark-one">✦</div><div class="teacher-spark teacher-spark-two">✧</div>
-            </div>
-            <div class="teacher-caption" aria-live="polite">
-              <span class="caption-orb">✦</span>
-              <div><strong id="teacher-status">Your teacher is ready.</strong><small id="teacher-substatus">Choose a lesson and we’ll take it one step at a time.</small></div>
-            </div>
-            <div class="teacher-speech-line"><span class="speech-indicator"></span><span id="teacher-speech-caption">Let’s make this idea clear.</span></div>
-          </article>
-          <article class="board-card">
-            <div class="board-card-heading">
-              <div><span class="scene-kicker">VISUAL EXPLANATION</span><h2>Let’s draw it out</h2></div>
-              <span class="board-live"><i></i> <span id="board-state-label">READY</span></span>
-            </div>
-            <div class="board-frame">
-              <div class="board-toolbar"><span></span><span></span><span></span><small id="board-toolbar-label">LESSON BOARD</small></div>
-              <canvas id="teaching-board" width="1200" height="760" role="img" aria-label="Lesson diagram board"></canvas>
-            </div>
-            <div class="board-footnote">
-              <span>✎</span><span id="board-step-caption">Ideas and diagrams appear here as your teacher explains.</span>
-              <div class="board-progress" id="board-progress" role="progressbar" aria-label="Explanation progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><i id="board-progress-fill"></i></div>
-            </div>
-          </article>
-        </section>
+        <main class="workspace">
+          <!-- VIEW 1: Dedicated YouTube-Style Classroom -->
+          <section id="learn-view" class="app-view" aria-label="Classroom">
+            <div class="classroom-theatre">
+              <!-- Main 72% Lesson Player -->
+              <section class="player-column" aria-label="Lesson video player">
+                <article class="lesson-player-frame" aria-labelledby="visual-board-title">
+                  <header class="player-header-bar">
+                    <div class="player-header-meta">
+                      <span class="player-kicker" id="active-lesson-kind">SOURCE-GROUNDED CLASSROOM</span>
+                      <h2 id="visual-board-title">Choose a topic to start learning</h2>
+                    </div>
+                    <div class="player-header-badges">
+                      <span class="player-source-pill" id="player-source-badge" hidden>Source</span>
+                      <span class="step-count-pill" id="visual-board-step">READY</span>
+                    </div>
+                  </header>
 
-        <section class="lower-grid">
-          <article class="panel lesson-panel">
-            <div class="panel-heading"><div><span class="panel-kicker">TODAY'S LESSON</span><h3 id="lesson-title">What is an artificial neuron?</h3></div><span class="step-count" id="step-count">01 / 03</span></div>
-            <p id="lesson-description">A neuron takes inputs, gives each input a weight, adds a bias, and passes the result through an activation function.</p>
-            <div class="equation-box"><span class="equation-label">KEY EQUATION</span><div id="equation">z = w₁x₁ + w₂x₂ + b</div></div>
-            <label class="voice-picker"><span>TEACHER VOICE</span><select id="voice-select" aria-label="Choose teacher voice"><option value="">Automatic · clearest English voice</option></select></label>
-            <label class="rate-picker" for="voice-rate"><span>Speech pace</span><input id="voice-rate" type="range" min="0.75" max="1.1" step="0.05" value="0.88"><output id="voice-rate-value">0.88×</output></label>
-            <div class="button-row lesson-controls">
-              <button class="primary-button" id="start-lesson">▶ &nbsp; Teach this lesson</button>
-              <button class="secondary-button" id="pause-lesson" disabled>Ⅱ Pause</button>
-              <button class="secondary-button" id="stop-lesson">■ Stop</button>
-              <button class="secondary-button" id="repeat-step">↻ Repeat step</button>
-              <button class="secondary-button" id="next-lesson-step">Next step&nbsp; →</button>
-              <button class="secondary-button" id="resume-lesson" hidden>Resume lesson</button>
-              <button class="secondary-button" id="next-step">Next concept&nbsp; →</button>
+                  <!-- Active Teaching Step Stage (Only active step shown) -->
+                  <div class="player-stage" id="lesson-player-stage">
+                    <div class="stage-content-column">
+                      <div class="stage-objective-row">
+                        <span class="stage-objective-badge" id="visual-board-focus-title">Ready to learn</span>
+                        <span class="stage-step-caption" id="visual-board-caption">Select a study source and ask your tutor to teach a topic.</span>
+                      </div>
+
+                      <div class="stage-main-card">
+                        <p class="stage-step-copy" id="visual-board-step-copy">Pick a document in Study Materials or ask your virtual tutor in the sidebar to generate a step-by-step source-grounded lesson.</p>
+                        <ul id="visual-board-points" class="visual-board-points" hidden></ul>
+                      </div>
+
+                      <div class="stage-formula-grid" id="stage-formula-grid" hidden>
+                        <div class="equation-card" id="player-equation-card" hidden>
+                          <span class="card-micro-label">KEY IDEA / RULE</span>
+                          <div class="equation-display" id="equation"></div>
+                        </div>
+                        <div class="worked-example-card" id="player-worked-example-card" hidden>
+                          <span class="card-micro-label">WORKED EXAMPLE</span>
+                          <div class="worked-example-display" id="player-worked-example"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <aside class="stage-diagram-column" id="player-diagram-panel" aria-label="Visual diagram">
+                      <div class="diagram-surface" id="player-diagram-surface"></div>
+                    </aside>
+
+                    <!-- YouTube-Style In-Player Subtitles Overlay -->
+                    <div id="spoken-subtitle-container" class="player-subtitles-overlay" aria-live="polite" hidden>
+                      <div id="spoken-subtitle" class="spoken-subtitle-box"></div>
+                    </div>
+                  </div>
+
+                  <!-- YouTube-Style Bottom Player Controls -->
+                  <div class="player-controls-chrome" aria-label="Lesson player controls">
+                    <div class="player-scrubber-wrap">
+                      <div class="board-progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+                        <i id="visual-board-progress"></i>
+                      </div>
+                      <div id="player-step-segments" class="player-step-segments" role="tablist" aria-label="Lesson steps"></div>
+                    </div>
+
+                    <div class="player-control-row">
+                      <div class="player-control-left">
+                        <button class="player-btn player-btn-primary" id="start-lesson" type="button" title="Play or pause lesson">
+                          <span id="play-pause-icon" aria-hidden="true">▶</span>
+                          <span id="play-pause-label">Teach lesson</span>
+                        </button>
+                        <button class="player-btn" id="prev-lesson-step" type="button" disabled title="Previous step" aria-label="Previous step">
+                          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                        </button>
+                        <button class="player-btn" id="next-lesson-step" type="button" disabled title="Next step" aria-label="Next step">
+                          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                        </button>
+                        <button class="player-btn" id="repeat-step" type="button" disabled title="Restart current explanation" aria-label="Restart current explanation">
+                          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                        </button>
+                        <button class="player-btn" id="stop-lesson" type="button" disabled title="Stop playback" aria-label="Stop lesson">
+                          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                        </button>
+
+                        <div class="player-volume-group">
+                          <button class="player-btn" id="mute-toggle" type="button" aria-label="Mute or unmute voice" aria-pressed="false" title="Mute / Unmute">
+                            <svg id="volume-icon-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                            <svg id="volume-icon-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+                          </button>
+                          <input id="voice-volume" class="player-volume-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Voice volume" />
+                        </div>
+
+                        <span class="player-step-counter" id="step-count">READY</span>
+                      </div>
+
+                      <div class="player-control-right">
+                        <button class="player-btn" id="resume-lesson" type="button" hidden>Resume</button>
+                        <button class="player-btn cc-toggle-btn active" id="toggle-subtitles" type="button" aria-pressed="true" title="Toggle subtitles (CC)">CC</button>
+                        <div class="player-settings-anchor">
+                          <button class="player-btn" id="player-settings-toggle" type="button" aria-expanded="false" aria-controls="player-settings-popover" title="Audio &amp; speech settings" aria-label="Audio settings">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                          </button>
+                          <div id="player-settings-popover" class="player-settings-popover" hidden>
+                            <label class="popover-field">
+                              <span>Teacher Voice</span>
+                              <select id="voice-select" aria-label="Choose teacher voice"><option value="">Automatic · clearest English voice</option></select>
+                            </label>
+                            <label class="popover-field" for="voice-rate">
+                              <span>Speech pace <output id="voice-rate-value">0.92×</output></span>
+                              <input id="voice-rate" type="range" min="0.75" max="1.15" step="0.05" value="0.92" />
+                            </label>
+                            <label class="popover-checkbox">
+                              <input type="checkbox" id="show-subtitles" checked />
+                              <span>Show spoken subtitles</span>
+                            </label>
+                          </div>
+                        </div>
+                        <button class="player-cta-btn" id="open-practice-from-lesson" type="button">Practice topic →</button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </section>
+
+              <!-- Right 28% Persistent Virtual Tutor Sidebar -->
+              <aside class="tutor-sidebar" aria-label="Virtual tutor assistant">
+                <section class="panel tutor-presence-card" id="tutor-avatar" data-state="idle">
+                  <div class="tutor-presence-head">
+                    <div class="tutor-avatar-frame">
+                      <svg class="tutor-avatar" viewBox="0 0 240 290" role="img" aria-labelledby="tutor-avatar-title">
+                        <title id="tutor-avatar-title">Your virtual classroom tutor</title>
+                        <ellipse cx="120" cy="271" rx="76" ry="12" fill="#dce9e5" />
+                        <path class="tutor-body" d="M44 264c4-54 29-83 76-83s72 29 76 83" fill="#2563eb" />
+                        <path d="M93 181l27 25 27-25-10-19h-34z" fill="#fff" />
+                        <path d="M120 206l-19 18 19 40 19-40z" fill="#f59e0b" />
+                        <path d="M72 246c-13-16-18-36-12-53 4-11 13-14 20-6l19 30" fill="none" stroke="#d99b73" stroke-width="17" stroke-linecap="round" />
+                        <path d="M168 246c13-16 18-36 12-53-4-11-13-14-20-6l-19 30" fill="none" stroke="#d99b73" stroke-width="17" stroke-linecap="round" />
+                        <g class="tutor-head">
+                          <path d="M70 105c0-42 21-67 50-67s50 25 50 67v26c0 38-23 62-50 62s-50-24-50-62z" fill="#e9b18c" />
+                          <path d="M69 109c-8-45 12-78 48-82 36-4 57 20 54 63-11-2-20-11-25-23-18 15-42 21-76 20z" fill="#1e293b" />
+                          <path d="M84 120q10-8 20 0m32 0q10-8 20 0" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" />
+                          <circle cx="96" cy="132" r="3" fill="#0f172a" />
+                          <circle cx="144" cy="132" r="3" fill="#0f172a" />
+                          <path d="M105 157q15 13 30 0" fill="none" stroke="#a85d58" stroke-width="4" stroke-linecap="round" />
+                          <ellipse class="tutor-speaking-mouth" cx="120" cy="157" rx="5" ry="2" fill="#874c4c" />
+                        </g>
+                      </svg>
+                    </div>
+                    <div class="tutor-presence-meta">
+                      <span class="ready-badge" id="classroom-badge" data-state="ready"><i></i> READY</span>
+                      <strong>Virtual Tutor</strong>
+                      <span class="tutor-caption" id="tutor-avatar-caption">Ready to guide your lesson</span>
+                    </div>
+                  </div>
+                  <div class="tutor-speech-bubble" aria-live="polite">
+                    <strong id="teacher-status">Your local tutor is ready.</strong>
+                    <p id="teacher-substatus">Choose a study document and enter a topic or question below.</p>
+                  </div>
+                </section>
+
+                <section class="panel tutor-ask-card">
+                  <div class="tutor-mode-tabs" role="tablist" aria-label="Tutor interaction mode">
+                    <button class="tutor-mode-tab active" type="button" data-mode="explain" role="tab" aria-selected="true">Teach a topic</button>
+                    <button class="tutor-mode-tab" type="button" data-mode="ask" role="tab" aria-selected="false">Ask follow-up</button>
+                  </div>
+                  <select id="teaching-mode" hidden aria-hidden="true">
+                    <option value="explain">Explain this concept</option>
+                    <option value="ask">Answer my question</option>
+                  </select>
+
+                  <div class="field-group compact">
+                    <label for="lesson-source-select">Study source</label>
+                    <select id="lesson-source-select" class="source-select"><option value="">All indexed documents</option></select>
+                  </div>
+
+                  <div class="quick-topic-strip" id="classroom-quick-topics" aria-label="Suggested topics"></div>
+
+                  <div class="field-group compact">
+                    <label for="student-question">Topic or follow-up question</label>
+                    <textarea id="student-question" rows="3" maxlength="2000" placeholder="e.g. Explain multiplying by 15 using 16 × 15, or ask a follow-up question…"></textarea>
+                  </div>
+
+                  <div class="tutor-submit-row">
+                    <button class="primary-button full-width" id="generate-ai-teaching" type="button">Generate &amp; Teach</button>
+                  </div>
+
+                  <div id="teaching-ai-status" class="source-status" role="status" aria-live="polite">Grounded in your indexed course PDFs via local Ollama.</div>
+
+                  <section id="teaching-ai-output" class="teaching-ai-output" aria-live="polite" hidden></section>
+                </section>
+              </aside>
             </div>
-          </article>
-          <article class="panel interaction-panel">
-            <div class="panel-heading"><div><span class="panel-kicker">TEACHER'S TOOLKIT</span><h3>Learn actively</h3></div><span class="sparkle">✦</span></div>
-            <button class="tool-row" id="ask-question"><span class="tool-icon question-icon">?</span><span><strong>Ask me a question</strong><small>Check what you understand</small></span><span class="tool-arrow">→</span></button>
-            <button class="tool-row" id="memory-aid"><span class="tool-icon memory-icon">✧</span><span><strong>Give me a memory trick</strong><small>Make the idea easier to remember</small></span><span class="tool-arrow">→</span></button>
-            <button class="tool-row" id="stop-speaking" aria-label="Pause or resume the teacher's voice" disabled><span class="tool-icon voice-icon">Ⅱ</span><span><strong>Pause the teacher's voice</strong><small>Pause or resume the explanation</small></span><span class="tool-arrow">→</span></button>
-            <div class="source-tools">
-              <label for="pdf-upload">OPTIONAL PDF SOURCE</label>
-              <input id="pdf-upload" type="file" accept="application/pdf,.pdf">
-              <label class="visual-mode-label" for="visual-mode">PRESENTATION MODE</label>
-              <select id="visual-mode" aria-label="Choose lesson visual presentation">
-                <option value="lesson">Generated explanation board</option>
-                <option value="pdf" disabled>Uploaded PDF page</option>
-              </select>
-              <div class="pdf-page-controls">
-                <label for="pdf-page">Page</label>
-                <input id="pdf-page" type="number" min="1" value="1" disabled>
-                <button class="secondary-button" id="show-pdf-page" disabled>Show page</button>
+          </section>
+
+          <!-- VIEW 2: Practice Setup, Interactive Session & Results -->
+          <section id="practice-view" class="app-view" aria-label="Practice" hidden>
+            <!-- Stage A: Setup & Activity Selector -->
+            <div id="practice-setup-stage" class="practice-setup-stage">
+              <header class="page-intro">
+                <span class="panel-kicker">ADAPTIVE PRACTICE</span>
+                <h2>Build confidence through active recall</h2>
+                <p>Choose a learning activity, pick how many questions you want to tackle, and receive step-by-step feedback grounded in your study materials.</p>
+              </header>
+
+              <section class="practice-setup-layout">
+                <article class="panel activity-selector-panel" aria-labelledby="activity-selector-heading">
+                  <div class="panel-heading">
+                    <div>
+                      <span class="panel-kicker">STEP 1 · LEARNING ACTIVITY</span>
+                      <h3 id="activity-selector-heading">What would you like to do?</h3>
+                    </div>
+                  </div>
+                  <div id="activity-cards-grid" class="activity-cards-grid" role="radiogroup" aria-label="Learning activity type">
+                    <button type="button" class="activity-card active" data-stage="practice" role="radio" aria-checked="true">
+                      <div class="activity-card-top">
+                        <span class="activity-icon" aria-hidden="true">✦</span>
+                        <span class="availability-pill is-ready">Available</span>
+                      </div>
+                      <strong>Practice what I learned</strong>
+                      <p>Test your understanding after a lesson with progressive clues and mistake recovery.</p>
+                      <span class="activity-evidence-note">Tracks problem solving, clues &amp; retries</span>
+                    </button>
+
+                    <button type="button" class="activity-card" data-stage="diagnostic" role="radio" aria-checked="false">
+                      <div class="activity-card-top">
+                        <span class="activity-icon" aria-hidden="true">◎</span>
+                        <span class="availability-pill is-ready">Available</span>
+                      </div>
+                      <strong>Check what I already know</strong>
+                      <p>Answer a baseline set before studying a topic so the tutor sees your starting point.</p>
+                      <span class="activity-evidence-note">Sets your starting knowledge baseline</span>
+                    </button>
+
+                    <button type="button" class="activity-card" data-stage="transfer" role="radio" aria-checked="false">
+                      <div class="activity-card-top">
+                        <span class="activity-icon" aria-hidden="true">↗</span>
+                        <span class="availability-pill is-ready">Available</span>
+                      </div>
+                      <strong>Try a new challenge</strong>
+                      <p>Apply the concept to unfamiliar problems independently without extra clues.</p>
+                      <span class="activity-evidence-note">Checks independent transfer</span>
+                    </button>
+
+                    <button type="button" class="activity-card" data-stage="delayed" role="radio" aria-checked="false">
+                      <div class="activity-card-top">
+                        <span class="activity-icon" aria-hidden="true">◷</span>
+                        <span class="availability-pill is-locked" id="delayed-eligibility-badge">Checking…</span>
+                      </div>
+                      <strong>Test my memory later</strong>
+                      <p>Recall concepts from an earlier completed practice session at least 24 hours later.</p>
+                      <span class="activity-evidence-note" id="delayed-eligibility-reason">Complete a practice session on this topic first.</span>
+                    </button>
+                  </div>
+                  <select id="assessment-stage" hidden aria-hidden="true">
+                    <option value="practice">Practice what I learned</option>
+                    <option value="diagnostic">Check what I already know</option>
+                    <option value="transfer">Try a new challenge</option>
+                    <option value="delayed">Test my memory later</option>
+                  </select>
+                </article>
+
+                <article class="panel practice-config-panel" aria-labelledby="practice-config-heading">
+                  <div class="panel-heading">
+                    <div>
+                      <span class="panel-kicker">STEP 2 · TOPIC &amp; LENGTH</span>
+                      <h3 id="practice-config-heading">Customize your session</h3>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="practice-topic">Topic or skill</label>
+                    <textarea id="practice-topic" rows="2" maxlength="2000" placeholder="Enter a topic (e.g. multiplication by 9, artificial neuron) or leave blank for your active lesson"></textarea>
+                    <div class="quick-topic-strip" id="practice-quick-topics" aria-label="Quick topic suggestions"></div>
+                  </div>
+
+                  <div class="field-group">
+                    <span class="field-label">Number of questions</span>
+                    <div class="question-count-grid" id="question-count-selector" role="radiogroup" aria-label="Question count">
+                      <button type="button" class="count-pill active" data-count="3" role="radio" aria-checked="true">
+                        <strong>3</strong><span>Quick</span>
+                      </button>
+                      <button type="button" class="count-pill" data-count="5" role="radio" aria-checked="false">
+                        <strong>5</strong><span>Standard</span>
+                      </button>
+                      <button type="button" class="count-pill" data-count="10" role="radio" aria-checked="false">
+                        <strong>10</strong><span>Extended</span>
+                      </button>
+                      <button type="button" class="count-pill" data-count="custom" role="radio" aria-checked="false">
+                        <strong>Custom</strong><span>1–10</span>
+                      </button>
+                    </div>
+                    <div class="custom-count-row" id="custom-count-row" hidden>
+                      <label for="custom-question-count">Custom count (1–10)</label>
+                      <input id="custom-question-count" type="number" min="1" max="10" step="1" value="4" />
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="practice-source-select">Study source</label>
+                    <select id="practice-source-select" class="source-select"><option value="">All indexed documents</option></select>
+                  </div>
+
+                  <button class="primary-button full-width" id="start-practice-test" type="button">Start learning activity</button>
+                  <p id="practice-status" class="source-status" role="status" aria-live="polite">Answers stay hidden until you submit and are verified on the server.</p>
+                </article>
+              </section>
+            </div>
+
+            <!-- Stage B: Active Focused Question Workspace -->
+            <div id="practice-session-stage" class="practice-session-stage" hidden></div>
+
+            <!-- Stage C: Assessment Completion, Results & Explain-Back -->
+            <div id="practice-results-stage" class="practice-results-stage" hidden></div>
+          </section>
+
+          <!-- VIEW 3: Study Materials Library -->
+          <section id="materials-view" class="app-view" aria-label="Study materials" hidden>
+            <header class="page-intro">
+              <span class="panel-kicker">STUDY MATERIALS</span>
+              <h2>Your indexed course library</h2>
+              <p>Upload course PDFs once to index their pages locally. Select any material to focus classroom lessons and practice questions.</p>
+            </header>
+
+            <section class="materials-grid">
+              <article class="panel upload-dropzone-panel">
+                <div class="panel-heading">
+                  <div>
+                    <span class="panel-kicker">ADD COURSE PDF</span>
+                    <h3>Upload study material</h3>
+                  </div>
+                </div>
+                <label class="dropzone-box" id="pdf-dropzone" for="indexed-pdf-upload">
+                  <span class="dropzone-icon" aria-hidden="true">📄</span>
+                  <strong>Drop a PDF here or click to browse</strong>
+                  <small>Text-based PDFs up to 20 MB · Indexed locally without cloud uploads</small>
+                  <input id="indexed-pdf-upload" type="file" accept="application/pdf,.pdf" aria-label="Choose a PDF to add to the lesson library" />
+                </label>
+                <div class="upload-actions-row">
+                  <span id="selected-file-label" class="selected-file-label">No file chosen</span>
+                  <button class="primary-button" id="upload-indexed-document" type="button">Add PDF to library</button>
+                </div>
+                <div id="document-library-status" class="source-status" role="status" aria-live="polite">Loading indexed PDFs…</div>
+              </article>
+
+              <article class="panel document-library">
+                <div class="panel-heading">
+                  <div>
+                    <span class="panel-kicker">LOCAL LIBRARY</span>
+                    <h3>Indexed documents</h3>
+                  </div>
+                  <button class="secondary-button compact-button" id="refresh-documents" type="button">Refresh</button>
+                </div>
+                <div class="field-group compact">
+                  <label for="indexed-document-select">Active classroom &amp; practice filter</label>
+                  <select id="indexed-document-select" aria-label="Choose an indexed lesson document"><option value="">All indexed documents</option></select>
+                </div>
+                <ul id="document-list" class="document-list"></ul>
+              </article>
+            </section>
+          </section>
+
+          <!-- VIEW 4: My Progress & Learner Analytics -->
+          <section id="progress-view" class="app-view" aria-label="My progress" hidden>
+            <header class="page-intro page-intro-row">
+              <div>
+                <span class="panel-kicker">MY PROGRESS</span>
+                <h2>Your learning insights</h2>
+                <p>Real evidence from your lessons, practice attempts, clues, retries, confidence, and own-words explanations.</p>
               </div>
-              <div id="pdf-status" class="source-status" role="status">PDF text and questions stay in this browser. Rule-based teaching uses extracted text only.</div>
-              <canvas id="pdf-page-preview" aria-label="Selected PDF page preview" hidden></canvas>
-            </div>
-            <div class="question-tools">
-              <label for="student-question">ASK ABOUT THIS PDF</label>
-              <textarea id="student-question" rows="3" maxlength="4000" placeholder="Ask about this lesson or the uploaded source…"></textarea>
-              <p class="local-privacy-note">Rule-based mode: PDF text and questions are processed locally. No API key or AI provider is used.</p>
-              <button class="secondary-button" id="ask-text-question">Ask teacher locally</button>
-            </div>
-            <div class="interaction-output" id="interaction-output" aria-live="polite">Choose an activity and your teacher will guide you.</div>
-          </article>
-        </section>
-        <footer>BUILT FOR CURIOUS MINDS <span>·</span> PRIVATE, LOCAL LEARNING <span>·</span> EARLY PROTOTYPE</footer>
-      </main>
+              <button class="secondary-button" id="refresh-progress" type="button">Refresh progress</button>
+            </header>
+
+            <div id="event-progress-status" class="source-status" role="status" aria-live="polite">Loading your recorded learning activity…</div>
+
+            <!-- Top KPIs -->
+            <section id="progress-kpi-grid" class="progress-kpi-grid" aria-label="Overall progress summary"></section>
+
+            <!-- Concept Selector & Observed vs Role 3 Mastery Guidance -->
+            <section class="panel concept-insights-panel" aria-labelledby="mastery-demo-title">
+              <div class="panel-heading">
+                <div>
+                  <span class="panel-kicker">TOPIC EVIDENCE &amp; NEXT STEP</span>
+                  <h3 id="mastery-demo-title">Topic mastery &amp; adaptive guidance</h3>
+                </div>
+                <button class="secondary-button compact-button" id="mastery-demo-run" type="button">Refresh insights</button>
+              </div>
+              <div id="progress-concept-pills" class="concept-pills-row" aria-label="Studied topics"></div>
+              <div class="mastery-demo-result" id="mastery-demo-output" role="status" aria-live="polite">Complete an assessment to view detailed topic evidence and next-step guidance.</div>
+            </section>
+
+            <!-- Student-friendly Learner Evidence Cards + Charts -->
+            <section id="progress-signals-grid" class="progress-signals-grid" aria-label="Learning habits and signals"></section>
+
+            <section class="progress-charts-grid">
+              <article class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <span class="panel-kicker">TOPIC BREAKDOWN</span>
+                    <h3>Strong topics &amp; areas to revisit</h3>
+                  </div>
+                </div>
+                <div id="progress-concepts-breakdown" class="progress-concepts-breakdown"></div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <span class="panel-kicker">RECENT TIMELINE</span>
+                    <h3>Activity history</h3>
+                  </div>
+                </div>
+                <ul id="event-progress-list" class="event-progress-list"></ul>
+              </article>
+            </section>
+          </section>
+        </main>
+        <footer class="workspace-footer">LEARN FROM YOUR SOURCES <span>·</span> PRIVATE LOCAL CLASSROOM <span>·</span> ADAPTIVE AI TUTOR</footer>
+      </div>
     </div>
-    <script type="module" src="/src/main.js"></script>
+
+    <script type="module" src="/src/bootstrap.js"></script>
   </body>
 </html>

@@ -43,3 +43,61 @@ test('progress migration keeps prior quiz attempts and counts hints', () => {
   assert.equal(afterAttempt.attempts.at(-1).usedHint, true);
   assert.equal(afterAttempt.hintsSinceAttempt, 0);
 });
+
+test('malformed attempt entries are filtered from saved localStorage progress', () => {
+  const storage = memoryStorage(JSON.stringify({
+    lessonIndex: 1,
+    stepIndex: 2,
+    attempts: [
+      null,
+      'invalid',
+      {},
+      { lessonIndex: null, correct: true, usedHint: false, at: '2026-01-01' },
+      { lessonIndex: 1, correct: 'yes', usedHint: false, at: '2026-01-01' },
+      { lessonIndex: 1, correct: true, usedHint: null, at: '2026-01-01' },
+      { lessonIndex: 1, correct: true, usedHint: false, at: null },
+      { lessonIndex: 1, correct: true, usedHint: false, at: '2026-01-02' },
+    ],
+    studied: [0, '1', null, -2, 2.5, 1, 1],
+    hintUses: -1,
+    hintsSinceAttempt: 'many',
+  }));
+
+  assert.deepEqual(loadProgress(storage), {
+    lessonIndex: 1,
+    stepIndex: 2,
+    attempts: [
+      { lessonIndex: 1, correct: true, usedHint: false, at: '2026-01-02' },
+    ],
+    studied: [0, 1],
+    hintUses: 0,
+    hintsSinceAttempt: 0,
+  });
+});
+
+test('saveProgress sanitizes malformed progress before writing localStorage', () => {
+  const storage = memoryStorage();
+  saveProgress({
+    lessonIndex: -1,
+    stepIndex: '2',
+    attempts: [
+      null,
+      { lessonIndex: 0, correct: false },
+      { lessonIndex: 2, correct: true, usedHint: true, at: '2026-02-03' },
+    ],
+    studied: [0, 0, '2', -4, 3],
+    hintUses: -9,
+    hintsSinceAttempt: 4,
+  }, storage);
+
+  assert.deepEqual(loadProgress(storage), {
+    lessonIndex: 0,
+    stepIndex: 0,
+    attempts: [
+      { lessonIndex: 2, correct: true, usedHint: true, at: '2026-02-03' },
+    ],
+    studied: [0, 3],
+    hintUses: 0,
+    hintsSinceAttempt: 4,
+  });
+});
